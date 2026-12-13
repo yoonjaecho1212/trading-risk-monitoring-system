@@ -10,6 +10,48 @@
 
 **공개용 데이터는 독립적으로 생성한 가상 시장가격과 가상 거래로 구성됩니다. 실제 종목명은 예시이며, 공개용 데이터셋에는 실제 금융회사·고객 데이터 또는 Yahoo Finance 원본 가격이 포함되지 않도록 설계했습니다.**
 
+## 대시보드 체험 및 보고서 다운로드
+
+- **[웹 대시보드 바로가기](https://trading-risk-monitoring-system-lmgtpwzvcc2rxrqpacfzff.streamlit.app)** — 별도 설치 및 로그인 없이 이용할 수 있습니다.
+- **[Excel 일일 리스크 보고서 다운로드](https://github.com/yoonjaecho1212/trading-risk-monitoring-system/raw/main/excel/Daily_Risk_Report.xlsx)** — 전체 분석 기간의 보고서 및 데이터 시트 13개.
+
+Streamlit Community Cloud 배포 및 비로그인 접속을 확인했습니다. 공개 데모는 실시간 시세가 아닌 가상 데이터 기반의 장 마감 스냅샷입니다.
+
+### 주요 화면
+
+**Executive Overview — 전사 리스크 현황**
+
+![Executive Overview](docs/images/executive-overview.png)
+
+2026년 11월 30일 기준 NAV 약 4,647만 달러, 총 익스포저 약 3,493만 달러, 전사 한도 소진율 77.63%를 확인할 수 있습니다. 전체 45개 한도 중 주의 5개, 초과 0개입니다.
+
+<details>
+<summary>Limit Monitor — 한도 소진율 및 상태 조회</summary>
+
+![Limit Monitor](docs/images/limit-monitor.png)
+
+한도 유형, 상태 및 부서별 필터로 소진율과 잔여 한도를 확인합니다.
+
+</details>
+
+<details>
+<summary>Breach Register — 한도 초과 사건 관리</summary>
+
+![Breach Register](docs/images/breach-register.png)
+
+전체 기간의 한도 초과 사건 87개와 일별 위반 기록 368건을 구분하여 표시합니다. 최종 보고일 기준 87개 사건 모두 수치상 해소되었으며, 이는 운영상 승인이나 조치 완료를 뜻하지 않습니다.
+
+</details>
+
+<details>
+<summary>Stress Scenario — 스트레스 및 회복 시나리오</summary>
+
+![Stress Scenario](docs/images/stress-scenario.png)
+
+10월 5~9일의 의도적인 포지션 확대와 10월 13일의 축소 이후 주요 한도 소진율 변화를 확인합니다.
+
+</details>
+
 ## 공개용 데모 구축 및 검증 결과
 
 | 항목 | 결과 |
@@ -77,7 +119,7 @@ PostgreSQL에서 금융 지표 집계 및 한도 정책 평가를 수행합니�
 
 ## 로컬 실행 방법
 
-검증 환경은 macOS, Python 3.15.2, PostgreSQL 17입니다. 패키지 버전은 로컬 검증 환경을 기준으로 고정했으며, 다른 Python 버전과 클라우드 환경은 아직 검증하지 않았습니다.
+검증 환경은 macOS, Python 3.15.2, PostgreSQL 17입니다. 패키지 버전은 로컬 검증 환경을 기준으로 고정했으며, Streamlit Community Cloud에서 대시보드 배포와 비로그인 접속을 확인했으며, 다른 Python 버전의 전체 데이터 파이프라인 재구축은 별도로 검증하지 않았습니다.
 
 저장소 최상위 폴더에서 실행합니다.
 
@@ -161,7 +203,7 @@ DEMO_DATA.txt
 - 섹터 익스포저는 ETF 기초자산을 투시(Look-through)하지 않으며 주식분할은 보정하지 않고 실행을 중단합니다.
 - 거래일 검증과 사전 설정된 시나리오는 2026년 분석 기간에 한정됩니다.
 - 장 마감 기준의 과거 데이터 배치 모니터링 시스템으로, 실시간 거래, 주문 차단, 규제자본 산출 또는 실운영 리스크 플랫폼이 아닙니다.
-- 공개용 가상 가격은 실제 시장에 보정되지 않았으며 클라우드 배포 및 다른 플랫폼에서의 설치는 추가 검증이 필요합니다.
+- 공개용 가상 가격은 실제 시장에 보정되지 않았으며 클라우드에서는 CSV 기반 조회용 대시보드를 배포했으며, 전체 데이터 파이프라인의 다른 플랫폼 설치 및 재구축은 추가 검증이 필요합니다.
 
 ## 개발자
 
