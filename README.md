@@ -1,4 +1,4 @@
-# 거래 리스크 모니터링 및 한도 관리 시스템
+# Trading Risk Monitoring & Limit Management System
 
 ### [🚀 Launch Interactive Dashboard](https://trading-risk-monitoring-system-lmgtpwzvcc2rxrqpacfzff.streamlit.app/)
 
