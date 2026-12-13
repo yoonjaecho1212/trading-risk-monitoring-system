@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from risk_ui_logic import status_heatmap
+from risk_ui_logic import status_heatmap, validate_report_keys
 
 def read(name):
     with (ROOT/'data'/'processed'/name).open(newline='', encoding='utf-8') as f:
@@ -33,7 +33,7 @@ def test_report_totals():
     assert sum(int(r['breached_limits']) for r in firm)==len(breaches)
     assert sum(int(r['breached_limits']) for r in desk)==sum(bool(r['desk_id']) for r in breaches)
     assert sum(int(r['breach_duration_days']) for r in events)==len(breaches)
-    assert all(r['event_status'] in ('OPEN','RESOLVED') for r in events)
+    assert all(r['event_status'] in ('OPEN','RESOLVED','DATA_GAP','POLICY_EXPIRED') for r in events)
     assert len({r['breach_event_id'] for r in events})==len(events)
 
 def test_heatmap_uses_sql_status_not_rounded_pct():
@@ -45,3 +45,17 @@ def test_heatmap_missing_not_normal():
     df=pd.DataFrame({'row':['a'],'risk_date':[1],'risk_status':['WARNING']})
     codes,_=status_heatmap(df,['a','b'],[1,2])
     assert pd.isna(codes.loc['b',1]) and pd.isna(codes.loc['a',2])
+
+
+def test_empty_event_register_and_invalid_keys():
+    columns = ['breach_event_id']
+    empty = pd.DataFrame(columns=columns)
+    validate_report_keys(empty, columns, 'breach_events.csv', allow_empty=True)
+    with pytest.raises(ValueError):
+        validate_report_keys(empty, columns, 'required.csv')
+    with pytest.raises(ValueError):
+        validate_report_keys(pd.DataFrame(), columns, 'breach_events.csv', allow_empty=True)
+    with pytest.raises(ValueError):
+        validate_report_keys(pd.DataFrame({'breach_event_id': ['1-1','1-1']}), columns, 'breach_events.csv', allow_empty=True)
+    with pytest.raises(ValueError):
+        validate_report_keys(pd.DataFrame({'breach_event_id': [None]}), columns, 'breach_events.csv', allow_empty=True)

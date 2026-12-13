@@ -53,5 +53,8 @@ Zero denominators produce SQL NULL where guarded by `NULLIF`. Sector analysis ex
 ## Event lifecycle
 Consecutive breached market trading days for the same limit form one event. The next market day with NORMAL or WARNING resolves it. At end of available history the event is OPEN; if the policy ends before the next market day it is POLICY_EXPIRED; otherwise missing next evaluation is DATA_GAP. Event duration counts breached trading days, not calendar days. Peak utilization and excess are tracked separately. The public snapshot contains 87 events; this is not the count of individual daily breaches.
 
+## Position stress scenario
+The October scenario increases portfolio exposure and single-name concentration, then reduces positions in a recovery rebalance. It demonstrates limit monitoring and breach recovery; it does not apply market-price shocks or estimate market stress losses.
+
 ## Scope of validation
 Independent trade checks, financial reconciliation, policy overlap rejection and boundary/heatmap tests. The local demo build passed all 13 Python tests and the SQL policy test. The author also confirmed the local dashboard UI. No claim of production readiness, intraday risk, VaR, stress model calibration, or cloud compatibility.

@@ -12,3 +12,11 @@ def status_heatmap(frame, row_order, date_order):
 
 def discrete_colorscale():
     return [[edge, color] for i, color in enumerate(STATUS_COLORS) for edge in (i/4, (i+1)/4)]
+
+
+def validate_report_keys(frame, columns, filename, allow_empty=False):
+    """Allow a header-only event register, but reject missing or duplicate keys."""
+    if not set(columns).issubset(frame.columns):
+        raise ValueError(f'Missing key columns in {filename}')
+    if (frame.empty and not allow_empty) or frame[columns].isna().any().any() or frame.duplicated(columns).any():
+        raise ValueError(f'Empty, missing or duplicate keys in {filename}')

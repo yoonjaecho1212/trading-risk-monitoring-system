@@ -64,7 +64,7 @@ def main():
     assert sum(int(r['breached_limits']) for r in firm)==len(breaches)
     assert sum(int(r['breached_limits']) for r in desk)==sum(bool(r['desk_id']) for r in breaches)
     assert sum(int(r['breach_duration_days']) for r in events)==len(breaches)
-    assert all(r['event_status'] in ('OPEN','RESOLVED') for r in events)
+    assert all(r['event_status'] in ('OPEN','RESOLVED','DATA_GAP','POLICY_EXPIRED') for r in events)
     assert len({r['breach_event_id'] for r in events})==len(events)
 
 '''+t[end:]; p.write_text(t,encoding='utf-8')

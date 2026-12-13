@@ -7,7 +7,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from risk_ui_logic import status_heatmap, discrete_colorscale, STATUS_CODES
+from risk_ui_logic import status_heatmap, discrete_colorscale, STATUS_CODES, validate_report_keys
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'data' / 'processed'
@@ -50,8 +50,7 @@ def load_data(folder, fingerprints):
                 df[col] = pd.to_datetime(df[col],errors='raise')
         data[key] = df
     for key, cols in {'firm':['report_date'],'desk':['report_date','desk_id'],'limits':['risk_date','limit_id'],'events':['breach_event_id'],'positions':['position_date','desk_id','instrument_id'],'sectors':['position_date','desk_id','sector'],'assets':['position_date','asset_class']}.items():
-        if data[key].empty or data[key].duplicated(cols).any():
-            raise ValueError(f'Empty or duplicate keys in {FILES[key]}')
+        validate_report_keys(data[key], cols, FILES[key], allow_empty=(key == 'events'))
     return data
 
 def usd(v): return f'${v:,.2f}'
@@ -180,7 +179,7 @@ elif page=='Historical Trends':
     chart(px.bar(h,x='report_date',y=['normal_limits','warning_limits','breached_limits'],title='Daily risk evaluation counts',color_discrete_map={'normal_limits':'#39B59A','warning_limits':'#E2B04C','breached_limits':'#E26D78'}))
 
 elif page=='Stress Scenario':
-    st.caption('Synthetic scenario: 5–9 Oct 2026; planned recovery rebalance: 13 Oct. Outcomes are based on SQL evaluations, not assumed targets.')
+    st.caption('Synthetic position expansion and concentration: 5–9 Oct 2026; recovery rebalance: 13 Oct. This tests limit monitoring, not market-price shock losses. Outcomes use SQL evaluations.')
     h=limits[limits.risk_date.between(pd.Timestamp('2026-10-01'),min(asof,pd.Timestamp('2026-10-16'))) & ((limits.limit_type.eq('FIRM_EXPOSURE')) | (limits.desk_id.eq(1)&(limits.limit_type.eq('DESK_EXPOSURE')|limits.ticker.eq('NVDA')|(limits.limit_type.eq('SECTOR_EXPOSURE')&limits.sector.eq('Technology')))))]
     if h.empty: st.info('No stress scenario observations as of this reporting date.')
     else:
