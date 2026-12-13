@@ -49,3 +49,49 @@ def test_report_rejects_inconsistent_counts(tmp_path,monkeypatch):
     monkeypatch.setattr(report,'DATA',tmp_path)
     with pytest.raises(ValueError,match='Daily limit status mismatch'):
         report.read_data()
+
+
+def copy_report_inputs(tmp_path, monkeypatch):
+    import shutil
+    for filename, *_ in report.SPECS:
+        shutil.copy(ROOT/'data/processed'/filename, tmp_path/filename)
+    monkeypatch.setattr(report, 'DATA', tmp_path)
+
+
+def test_reject_missing_daily_breach(tmp_path, monkeypatch):
+    copy_report_inputs(tmp_path, monkeypatch)
+    p = tmp_path/'limit_monitoring.csv'
+    df = pd.read_csv(p)
+    row = df.index[df['risk_status'].eq('BREACH')][0]
+    df.drop(index=row).to_csv(p, index=False)
+    with pytest.raises(ValueError, match='Daily limit status mismatch'):
+        report.read_data()
+
+
+def test_reject_missing_event_register(tmp_path, monkeypatch):
+    copy_report_inputs(tmp_path, monkeypatch)
+    p = tmp_path/'breach_events.csv'
+    pd.read_csv(p).iloc[:0].to_csv(p, index=False)
+    with pytest.raises(ValueError, match='Breach event reconciliation mismatch'):
+        report.read_data()
+
+
+def test_reject_wrong_event_policy(tmp_path, monkeypatch):
+    copy_report_inputs(tmp_path, monkeypatch)
+    p = tmp_path/'breach_events.csv'
+    df = pd.read_csv(p)
+    df.loc[0, 'limit_id'] = 9999
+    df.loc[0, 'breach_event_id'] = f"9999-{int(df.loc[0, 'breach_event_number'])}"
+    df.to_csv(p, index=False)
+    with pytest.raises(ValueError, match='Breach event reconciliation mismatch'):
+        report.read_data()
+
+
+def test_reject_non_numeric_nav(tmp_path, monkeypatch):
+    copy_report_inputs(tmp_path, monkeypatch)
+    p = tmp_path/'firm_report.csv'
+    df = pd.read_csv(p, dtype={'nav': str})
+    df.loc[0, 'nav'] = 'BAD'
+    df.to_csv(p, index=False)
+    with pytest.raises(ValueError, match='Invalid numeric value: nav'):
+        report.read_data()

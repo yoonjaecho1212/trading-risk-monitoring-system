@@ -7,7 +7,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from risk_ui_logic import status_heatmap, discrete_colorscale, STATUS_CODES, validate_report_keys
+from risk_ui_logic import status_heatmap, discrete_colorscale, STATUS_CODES, validate_report_keys, validate_risk_snapshot
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'data' / 'processed'
@@ -51,6 +51,9 @@ def load_data(folder, fingerprints):
         data[key] = df
     for key, cols in {'firm':['report_date'],'desk':['report_date','desk_id'],'limits':['risk_date','limit_id'],'events':['breach_event_id'],'positions':['position_date','desk_id','instrument_id'],'sectors':['position_date','desk_id','sector'],'assets':['position_date','asset_class']}.items():
         validate_report_keys(data[key], cols, FILES[key], allow_empty=(key == 'events'))
+    records = {key: data[key].astype(object).where(data[key].notna(), None).to_dict('records')
+               for key in ('firm', 'desk', 'limits', 'events')}
+    validate_risk_snapshot(**records)
     return data
 
 def usd(v): return f'${v:,.2f}'

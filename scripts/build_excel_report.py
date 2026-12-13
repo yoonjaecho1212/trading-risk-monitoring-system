@@ -4,7 +4,7 @@ Requires openpyxl 3.1+. No database connection or internet is required.
 """
 from pathlib import Path
 from datetime import date, datetime
-from collections import Counter
+import sys
 import csv
 import math
 import os
@@ -22,6 +22,8 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from risk_ui_logic import validate_risk_snapshot
 DATA = ROOT / 'data' / 'processed'
 OUTPUT = ROOT / 'excel' / 'Daily_Risk_Report.xlsx'
 NAVY, BLUE, TEAL = '17365D', '32679B', '087F8C'
@@ -50,8 +52,25 @@ def require(condition, message):
         raise ValueError(message)
 
 
+# SQL NULL is meaningful for optional scopes, missing policies and zero denominators.
+NULLABLE_NUMERIC = {
+    'desk_id', 'instrument_id', 'daily_return_pct', 'cumulative_return_pct',
+    'cash_ratio_pct', 'desk_concentration_pct', 'firm_concentration_pct',
+    'sector_concentration_pct', 'exposure_weight_pct', 'largest_position_weight_pct',
+    'top5_concentration_pct', 'hhi', 'firm_exposure_limit',
+    'firm_limit_utilization_pct', 'desk_exposure_limit', 'desk_limit_utilization_pct',
+    'daily_loss_limit', 'daily_loss', 'daily_loss_utilization_pct',
+    'max_limit_utilization_pct',
+}
+
+
 def parse(col, value):
+    is_date = col.endswith('_date') or col in ('effective_from','effective_to')
+    if value is None:
+        raise ValueError(f'Missing CSV field: {col}')
     if value == '':
+        require(col in TEXT or is_date or col in NULLABLE_NUMERIC,
+                f'Missing required numeric value: {col}')
         return None
     if col.endswith('_date') or col in ('effective_from','effective_to'):
         return date.fromisoformat(value)
@@ -63,8 +82,8 @@ def parse(col, value):
     except ValueError:
         try:
             n = float(value)
-        except ValueError:
-            return value
+        except ValueError as exc:
+            raise ValueError(f'Invalid numeric value: {col}={value!r}') from exc
         require(math.isfinite(n), f'Non-finite numeric value: {col}')
         return n
 
@@ -98,17 +117,7 @@ def read_data():
         universe = by_date[dates[0]]
         require(len(universe)==size and all(v==universe for v in by_date.values()),
                 f'{table}: unsupported universe change or missing rows')
-    counts = Counter((r['risk_date'],r['risk_status']) for r in limits)
-    desk_counts = Counter((r['risk_date'],r['desk_id'],r['risk_status']) for r in limits if r['desk_id'] is not None)
-    require(set(r['risk_date'] for r in limits)==set(dates), 'Limit date coverage mismatch')
-    states = [('NORMAL','normal_limits'),('WARNING','warning_limits'),('BREACH','breached_limits')]
-    for rows, counter, key in [(firm,counts,lambda r:(r['report_date'],)),(desk,desk_counts,lambda r:(r['report_date'],r['desk_id']))]:
-        for r in rows:
-            require(all(r[col]==counter[key(r)+(status,)] for status,col in states), 'Daily limit status mismatch')
-            require(r['evaluated_limits']==sum(r[col] for _,col in states), 'Daily evaluation count mismatch')
-    require(sum(r['evaluated_limits'] for r in firm)==len(limits), 'Firm evaluation total mismatch')
-    require(sum(r['evaluated_limits'] for r in desk)==sum(r['desk_id'] is not None for r in limits), 'Desk evaluation total mismatch')
-    require(sum(r['breach_duration_days'] for r in events)==sum(r['risk_status']=='BREACH' for r in limits), 'Event duration mismatch')
+    validate_risk_snapshot(firm, desk, limits, events)
     return result
 
 
