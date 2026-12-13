@@ -34,7 +34,7 @@ flowchart TD
 | Risk calculation | SQL 05–11 | 14 views |
 | Export | SQL 12 | Seven CSV files, repeatable-read read-only transaction |
 | Reporting | `build_excel_report.py`, `risk_dashboard.py` | 13 workbook sheets; seven web menus |
-| Verification | `tests/` | 14 previously passed Python tests, 4 added regression tests pending execution, and SQL overlap rejection test |
+| Verification | `tests/` | 18 Python tests passed; Excel rebuild and CSV/workbook structure checks passed; SQL overlap rejection test passed in the earlier local build |
 
 ## Verified public demo snapshot
 2026-01-02 through 2026-11-30; 229 market days; 4 desks; 12 traders; 30 instruments; 10,305 limit evaluations; 87 breach events; 20,468 exported rows. These figures are from the successful local demo build log, not the private research dataset. They are not guaranteed for other seeds or periods.
