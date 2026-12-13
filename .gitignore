@@ -1,0 +1,37 @@
+
+# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary Excel files
+~$*.xlsx
+
+# Local backups
+excel/.backups/
+*_backup.py
+*.bak
+
+# Generated source data
+
+# Generated report data
+
+# Logs
+*.log
+.venv_verify/

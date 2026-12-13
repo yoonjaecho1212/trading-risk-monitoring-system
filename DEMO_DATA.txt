@@ -1,0 +1,1 @@
+PUBLIC DEMO: all market prices and transactions are simulated. Real ticker labels are illustrative only. No Yahoo Finance price inputs. Fictional firm. USD. Seed 20261212 (prices), 42 (trades).
